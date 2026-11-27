@@ -19,6 +19,7 @@ import {
   previewExitHeaders,
 } from './sanity/preview.server'
 import {PreviewNotice} from './components/PreviewNotice'
+import {gtmContainerId} from './gtm.server'
 
 // Visual editing ships only inside the Studio's preview iframe, never to visitors.
 const VisualEditing = lazy(() =>
@@ -48,7 +49,9 @@ export async function loader({request}: Route.LoaderArgs) {
   const token = inPreviewFrame ? await checkPreviewToken() : null
   const tokenStatus = token && !token.ok ? ({ok: false, reason: token.reason} as const) : null
 
-  return data({preview, inPreviewFrame, tokenStatus}, headers ? {headers} : undefined)
+  const gtmId = gtmContainerId(request, {preview: preview || inPreviewFrame})
+
+  return data({preview, inPreviewFrame, tokenStatus, gtmId}, headers ? {headers} : undefined)
 }
 
 export const links: Route.LinksFunction = () => [
@@ -87,8 +90,26 @@ export function Layout({children}: {children: React.ReactNode}) {
         <script
           dangerouslySetInnerHTML={{__html: "document.documentElement.classList.add('js')"}}
         />
+        {data?.gtmId ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${data.gtmId}');`,
+            }}
+          />
+        ) : null}
       </head>
       <body data-preview={data?.preview ? 'true' : undefined}>
+        {data?.gtmId ? (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${data.gtmId}`}
+              height="0"
+              width="0"
+              style={{display: 'none', visibility: 'hidden'}}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        ) : null}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-input focus:bg-bark focus:px-4 focus:py-2 focus:text-bone"

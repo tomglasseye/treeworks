@@ -25,11 +25,14 @@ import { loadQuery, previewAuthClient, publicClient } from "./loader.server";
  * silently trusts a known secret is worse than one that will not start.
  */
 function cookieSecret(): string {
-	const secret = process.env.PREVIEW_SESSION_SECRETT;
+	// PREVIEW_SESSION_SECRETT (double T) was the original, misspelt name; still
+	// read so a deploy configured with it keeps booting.
+	const secret =
+		process.env.PREVIEW_SESSION_SECRET ?? process.env.PREVIEW_SESSION_SECRETT;
 	if (secret) return secret;
 	if (process.env.NODE_ENV === "production") {
 		throw new Error(
-			"PREVIEW_SESSION_SECRETT is not set. Add it to the deploy environment — " +
+			"PREVIEW_SESSION_SECRET is not set. Add it to the deploy environment — " +
 				"it signs the cookies that grant draft access.",
 		);
 	}

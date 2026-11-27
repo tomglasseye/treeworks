@@ -353,7 +353,7 @@ token therefore costs you draft content, not the whole Presentation connection.
 Validation failures never grant drafts — but they do still redirect to the page, so
 Presentation shows published content rather than a blank pane.
 
-Set `PREVIEW_SESSION_SECRETT` in production to sign the cookie with something other than
+Set `PREVIEW_SESSION_SECRET` in production to sign the cookie with something other than
 the dev default.
 
 ### The stega trap
@@ -455,10 +455,11 @@ VITE_SANITY_API_VERSION=2026-08-01
 VITE_SANITY_STUDIO_URL=/studio
 VITE_BEHOLD_FEED_URL=<your feed url>
 SANITY_VIEWER_TOKEN=<Viewer token, for Presentation>
-PREVIEW_SESSION_SECRETT=<long random string>
+PREVIEW_SESSION_SECRET=<long random string>
+GTM_ID=<GTM-XXXXXXX, optional>
 ```
 
-`PREVIEW_SESSION_SECRETT` is required: the server refuses to boot in production
+`PREVIEW_SESSION_SECRET` is required: the server refuses to boot in production
 without it rather than signing draft-access cookies with a secret published in
 this repository.
 
@@ -467,6 +468,15 @@ The Studio's own project and dataset are not listed — they are literals in
 and the build has no env file to read.
 
 Then add the deploy URL as a CORS origin in the Sanity project settings.
+
+### Google Tag Manager
+
+Set `GTM_ID` to the container ID and redeploy; unset it to remove GTM. It is read
+on the server (`app/gtm.server.ts`), not baked into the bundle. The container
+loads only where `isIndexable` says the site is public — so not on
+`*.netlify.app`, deploy previews or localhost — and never in draft preview, so
+test traffic and editors' visits aren't counted. To test it before launch, point
+`SITE_URL` at the host you're testing on.
 
 ## Content
 
